@@ -14,7 +14,8 @@ import javax.swing.JTextArea;
 
 public class Juego {
 	private JFrame frmJuego;
-	private JTextArea txtrEstadisticas;
+	JTextArea txtrEstadisticas;
+	JButton btnCurarse;
 	int numEnemigo = 1, intentos = 0;
 	boolean juegoTerminado=false;
 	Random azar = new Random();
@@ -187,7 +188,7 @@ public class Juego {
 		frmJuego.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		frmJuego.getContentPane().setLayout(null);
 
-		JButton btnCurarse = new JButton("Curarse");
+		btnCurarse = new JButton("Curarse");
 		btnCurarse.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
