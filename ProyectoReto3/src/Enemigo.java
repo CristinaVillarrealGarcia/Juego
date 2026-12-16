@@ -4,7 +4,7 @@ import javax.swing.JOptionPane;
 
 public class Enemigo {
 	String nombre;
-	int vitalidad, ataque, defensa, probCritico, mitadDaño=0;
+	int vitalidad, ataque, defensa, probCritico;
 	Random azar = new Random();
 	
 	Enemigo(){
@@ -61,15 +61,7 @@ public class Enemigo {
 		this.probCritico = probCritico;
 	}
 
-	public int getMitadDaño() {
-		return mitadDaño;
-	}
-
-	public void setMitadDaño(int mitadDaño) {
-		this.mitadDaño = mitadDaño;
-	}
-
-	int atacar(Jugador j, int turno) {
+	int atacar(Jugador j) {
 		int azarDaño = azar.nextInt(1, 101);
 		int daño=0;
 		if (estaVivo()) {
