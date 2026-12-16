@@ -1,25 +1,22 @@
-import java.awt.EventQueue;
-
-import javax.swing.JFrame;
 import java.awt.Color;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JTextField;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import javax.swing.JButton;
+import java.awt.EventQueue;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.Random;
-
-import javax.swing.JTextArea;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Random;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
 
 public class Juego {
 	private JFrame frmJuego;
 	private JTextArea txtrEstadisticas;
 	int numEnemigo = 1, intentos = 0;
+	boolean juegoTerminado=false;
 	Random azar = new Random();
 	int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
 	int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
@@ -101,6 +98,8 @@ public class Juego {
 		}
 		this.setIntentos(0);
 	}
+	
+	
 
 	void acabarTurno(Enemigo en, Jugador j) {
 		this.setIntentos(getIntentos()+1);
@@ -125,12 +124,12 @@ public class Juego {
 		this.setIntentos(0);
 		reiniciar();
 		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
-				"Inane warning", JOptionPane.WARNING_MESSAGE);
+				"AVISO", JOptionPane.WARNING_MESSAGE);
 	}
 	
 	void hasGanado() {
 		reiniciar();
-		frmJuego.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		this.juegoTerminado=true;
 		JOptionPane.showMessageDialog(frmJuego, "¡FELICIDADES!, has ganado, derrotaste a todos los enemigos, ya puedes salir del juego");
 	}
 
@@ -141,6 +140,7 @@ public class Juego {
 		en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
 		this.setIntentos(0);
 		this.setNumEnemigo(1);
+		actualizarEstadisticas(j, en);
 	}
 	/**
 	 * Launch the application.
@@ -173,8 +173,12 @@ public class Juego {
 		frmJuego.addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosing(WindowEvent e) {
+				if (juegoTerminado) {
+					System.exit(0);
+				}else {
 				JOptionPane.showMessageDialog(frmJuego, "No podrás salir de aqui hasta que ganes",
-						"Inane warning", JOptionPane.WARNING_MESSAGE);
+						"AVISO", JOptionPane.WARNING_MESSAGE);
+				}
 			}
 		});
 		frmJuego.setTitle("JUEGO");
@@ -232,14 +236,9 @@ public class Juego {
 
 		txtrEstadisticas = new JTextArea();
 		txtrEstadisticas.setEditable(false);
-		txtrEstadisticas.setText(
-				"Nivel: " + j.getNivel() + "\n" + "EXP: " + j.getExp() + "\n" + "Vida Jugador: " + j.getVitalidad()
-						+ "\n" + "Vida Enemigo: " + en.getVitalidad() + "\n" + "Ataque Jugador: " + j.getAtaque() + "\n"
-						+ "Defensa Jugador: " + j.getDefensa() + "\n" + "Ataque Enemigo: " + en.getAtaque() + "\n"
-						+ "Defensa Enemigo: " + en.getDefensa() + "\n" + "Pociones: " + j.getPociones());
+		txtrEstadisticas.setText("");
 		txtrEstadisticas.setBounds(89, 40, 273, 158);
 		frmJuego.getContentPane().add(txtrEstadisticas);
-
 		JLabel lblEstadisticas = new JLabel("Estadísticas");
 		lblEstadisticas.setBounds(88, 11, 72, 17);
 		frmJuego.getContentPane().add(lblEstadisticas);
@@ -268,6 +267,7 @@ public class Juego {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				txtrEstadisticas.setVisible(true);
+				actualizarEstadisticas(j, en);
 				btnAtacar.setVisible(true);
 				btnDefenderse.setVisible(true);
 				btnCurarse.setVisible(true);
