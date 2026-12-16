@@ -21,6 +21,10 @@ public class Juego {
 	private JTextArea txtrEstadisticas;
 	int numEnemigo = 1, intentos = 0;
 	Random azar = new Random();
+	int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
+	int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
+	Jugador j = new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
+	Enemigo en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
 
 	public int getNumEnemigo() {
 		return numEnemigo;
@@ -119,17 +123,25 @@ public class Juego {
 	void hasPerdido() {
 		this.setNumEnemigo(1);
 		this.setIntentos(0);
-		initialize();
+		reiniciar();
 		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
 				"Inane warning", JOptionPane.WARNING_MESSAGE);
 	}
 	
 	void hasGanado() {
-		initialize();
+		reiniciar();
 		frmJuego.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		JOptionPane.showMessageDialog(frmJuego, "¡FELICIDADES!, has ganado, derrotaste a todos los enemigos, ya puedes salir del juego");
 	}
 
+	void reiniciar() {
+		int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
+		int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
+		j = new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
+		en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
+		this.setIntentos(0);
+		this.setNumEnemigo(1);
+	}
 	/**
 	 * Launch the application.
 	 */
@@ -157,11 +169,6 @@ public class Juego {
 	 * Initialize the contents of the frame.
 	 */
 	private void initialize() {
-		int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
-		int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
-		Jugador j = new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
-		Enemigo en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
-
 		frmJuego = new JFrame();
 		frmJuego.addWindowListener(new WindowAdapter() {
 			@Override
@@ -184,6 +191,7 @@ public class Juego {
 				if (j.getPociones() == 0) {
 					btnCurarse.setEnabled(false);
 				}
+				acabarTurno(en, j);
 				actualizarEstadisticas(j, en);
 
 				int daño = en.atacar(j);
@@ -199,8 +207,8 @@ public class Juego {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				j.defenderse(en);
+				acabarTurno(en, j);
 				actualizarEstadisticas(j, en);
-
 			}
 		});
 		btnDefenderse.setBounds(172, 221, 105, 27);
