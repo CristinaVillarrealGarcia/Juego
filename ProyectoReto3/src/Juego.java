@@ -1,0 +1,273 @@
+import java.awt.EventQueue;
+
+import javax.swing.JFrame;
+import java.awt.Color;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import javax.swing.JButton;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.Random;
+
+import javax.swing.JTextArea;
+
+public class Juego {
+	private JFrame frmJuego;
+	private JTextArea txtrEstadisticas;
+	int numEnemigo=1, intentos=0;
+	Random azar = new Random();
+	
+	public int getnumEnemigo() {
+		return numEnemigo;
+	}
+
+	public int getIntentos() {
+		return intentos;
+	}
+
+	public void setnumEnemigo(int numEnemigo) {
+		this.numEnemigo = numEnemigo;
+	}
+
+	public void setIntentos(int intentos) {
+		this.intentos = intentos;
+	}
+
+	void actualizarEstadisticas(Jugador j, Enemigo en) {
+		    txtrEstadisticas.setText(
+		        "Nivel: " + j.getNivel() + "\n" +
+		        "EXP: " + j.getExp() + "\n" +
+		        "Vida Jugador: " + j.getVitalidad() + "\n" +
+		        "Vida Enemigo: " + en.getVitalidad() + "\n" +
+		        "Ataque Jugador: " + j.getAtaque() + "\n" +
+		        "Defensa Jugador: " + j.getDefensa() + "\n" +
+		        "Ataque Enemigo: " + en.getAtaque() + "\n" +
+		        "Defensa Enemigo: " + en.getDefensa() + "\n" +
+		        "Pociones: " + j.getPociones()
+		    );
+		    this.setIntentos(this.getIntentos()+1);
+	}
+	
+	void ganarExp(Jugador j) {
+		j.setExp(j.getExp()+(10*this.getIntentos()));
+		while (j.getExp()>=j.getExpSiguiente()) {
+			j.setExp(j.getExp()-j.getExpSiguiente());
+			j.setNivel(j.getNivel()+1);
+			j.setExpSiguiente(j.getExpSiguiente()+50);
+			int azarSubirNivel = azar.nextInt(1,5);
+			switch(azarSubirNivel) {
+			case 1:
+				j.setAtaque(j.getAtaque()*2);
+				JOptionPane.showMessageDialog(frmJuego, "¡HAS SUBIDO DE NIVEL! Estas en el nivel " + j.getNivel()
+				+ " y acabas de ganar que tu ataque se duplique, ahora tu ataque es " + j.getAtaque());
+				break;
+			case 2:
+				j.setDefensa(j.getDefensa()*2);
+				if(j.getDefensa()>50) {
+					j.setDefensa(50);
+				}
+				JOptionPane.showMessageDialog(frmJuego, "¡HAS SUBIDO DE NIVEL! Estas en el nivel " + j.getNivel()
+				+ " y acabas de ganar que tu defensa se duplique, ahora tu defensa es " + j.getDefensa());
+				break;
+			case 3:
+				j.setVitalidad(j.getVitalidadMax());
+				JOptionPane.showMessageDialog(frmJuego, "¡HAS SUBIDO DE NIVEL! Estas en el nivel " + j.getNivel()
+				+ " y acabas de ganar que tu vitalidad se regenere, ahora tu vitalidad es " + j.getVitalidad());
+				break;
+			case 4:
+				j.setPociones(j.getPociones()+1);
+				JOptionPane.showMessageDialog(frmJuego, "¡HAS SUBIDO DE NIVEL! Estas en el nivel " + j.getNivel()
+				+ " y acabas de ganar una poción extra, ahora tus pociones son " + j.getPociones());
+				break;
+			}
+		}
+	}
+	
+	void crearEnemigo(Enemigo en, int numEnemigo, int azarAtaque2, int azarDefensa2) {
+		azarAtaque2 = azar.nextInt(51, 101);
+		azarDefensa2 = azar.nextInt(1, 51);
+		en.setAtaque(azarAtaque2);
+		en.setDefensa(azarDefensa2);
+		en.setNombre("Enemigo "+numEnemigo);
+		if (numEnemigo==10) {
+			en.setVitalidad(2000);
+			en.setProbCritico(40);
+		} else {
+			en.setVitalidad(500);
+			en.setProbCritico(25);
+		}
+		this.setIntentos(0);
+		JOptionPane.showMessageDialog(frmJuego, "ENHORABUENA! Ganaste al enemigo nº "+(numEnemigo-1) );
+	}
+	
+	void asignarVitalidadMax(Jugador j) {
+		if(j.getVitalidad()>j.getVitalidadMax()) {
+			j.setVitalidadMax(j.getVitalidad());
+		}
+	}
+	
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					Juego window = new Juego();
+					window.frmJuego.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	/**
+	 * Create the application.
+	 */
+	public Juego() {
+		initialize();
+	}
+
+	/**
+	 * Initialize the contents of the frame.
+	 */
+	private void initialize() {
+		int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
+		int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
+		Jugador j=new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
+		Enemigo en=new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
+		
+		frmJuego = new JFrame();
+		frmJuego.setTitle("JUEGO");
+		frmJuego.getContentPane().setBackground(new Color(153, 193, 241));
+		frmJuego.setBounds(100, 100, 450, 300);
+		frmJuego.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		frmJuego.getContentPane().setLayout(null);
+		
+		JButton btnCurarse = new JButton("Curarse");
+		btnCurarse.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				j.curarse();
+				if (j.getPociones()==0) {
+					btnCurarse.setEnabled(false);
+				}
+				actualizarEstadisticas(j,en);
+				
+				int daño= en.atacar(j, numEnemigo);
+				JOptionPane.showMessageDialog(frmJuego, "GOLPE CRÍTICO!!!! " + "El jugador " + en.getNombre() + " ha contraatacado al jugador "
+						+ j.getNombre() + " y le ha hecho " + daño + " de daño");
+			}
+		});
+		btnCurarse.setBounds(289, 221, 105, 27);
+		frmJuego.getContentPane().add(btnCurarse);
+		
+		JButton btnDefenderse = new JButton("Defenderse");
+		btnDefenderse.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				j.defenderse(en);
+				actualizarEstadisticas(j,en);
+				
+			}
+		});
+		btnDefenderse.setBounds(172, 221, 105, 27);
+		frmJuego.getContentPane().add(btnDefenderse);
+		
+		JButton btnAtacar = new JButton("Atacar");
+		btnAtacar.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				j.atacar(en);
+				actualizarEstadisticas(j,en);
+				
+				en.atacar(j, numEnemigo);
+			}
+		});
+		btnAtacar.setBounds(55, 221, 105, 27);
+		frmJuego.getContentPane().add(btnAtacar);
+		
+		JLabel lblDesearSuerte = new JLabel("Hay 10 enemigos, buena suerte, la necesitarás");
+		lblDesearSuerte.setBounds(79, 72, 283, 17);
+		frmJuego.getContentPane().add(lblDesearSuerte);
+		
+		txtrEstadisticas = new JTextArea();
+		txtrEstadisticas.setEditable(false);
+		txtrEstadisticas.setText(
+		        "Nivel: " + j.getNivel() + "\n" +
+		        "EXP: " + j.getExp() + "\n" +
+		        "Vida Jugador: " + j.getVitalidad() + "\n" +
+		        "Vida Enemigo: " + en.getVitalidad() + "\n" +
+		        "Ataque Jugador: " + j.getAtaque() + "\n" +
+		        "Defensa Jugador: " + j.getDefensa() + "\n" +
+		        "Ataque Enemigo: " + en.getAtaque() + "\n" +
+		        "Defensa Enemigo: " + en.getDefensa() + "\n" +
+		        "Pociones: " + j.getPociones()
+		    );
+		txtrEstadisticas.setBounds(89, 40, 273, 158);
+		frmJuego.getContentPane().add(txtrEstadisticas);
+		
+		JLabel lblEstadisticas = new JLabel("Estadísticas");
+		lblEstadisticas.setBounds(88, 11, 72, 17);
+		frmJuego.getContentPane().add(lblEstadisticas);
+		
+		JLabel lblJugador = new JLabel("Jugador: ");
+		lblJugador.setBounds(247, 11, 53, 17);
+		frmJuego.getContentPane().add(lblJugador);
+		
+		JLabel lblJug = new JLabel("");
+		lblJug.setBounds(302, 11, 60, 17);
+		frmJuego.getContentPane().add(lblJug);
+		
+		JButton btnEmpezar = new JButton("EMPEZAR");
+		txtrEstadisticas.setVisible(false);
+		btnAtacar.setVisible(false);
+		btnDefenderse.setVisible(false);
+		btnCurarse.setVisible(false);
+		lblJugador.setVisible(false);
+		lblJug.setVisible(false);
+		lblEstadisticas.setVisible(false);
+		
+		btnEmpezar.setVisible(true);
+		lblDesearSuerte.setVisible(true);
+		
+		btnEmpezar.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				txtrEstadisticas.setVisible(true);
+				btnAtacar.setVisible(true);
+				btnDefenderse.setVisible(true);
+				btnCurarse.setVisible(true);
+				lblJugador.setVisible(true);
+				lblJug.setVisible(true);
+				lblEstadisticas.setVisible(true);
+				
+				btnEmpezar.setVisible(false);
+				lblDesearSuerte.setVisible(false);
+
+				String nombre;
+				
+				do {
+					nombre = JOptionPane.showInputDialog(frmJuego, "Introduce tu nombre:");
+					if (nombre != null && !nombre.isEmpty() && nombre.matches("[A-Z].{0,6}")) {
+					    j.setNombre(nombre);
+					} else  {
+						JOptionPane.showMessageDialog(frmJuego,
+							"ERROR: El nombre debe empezar por mayúscula y tener como máximo 7 caracteres",
+						    "Inane error",
+						    JOptionPane.ERROR_MESSAGE);
+					}
+			} while (nombre == null || !nombre.matches("[A-Z].{0,6}"));
+				lblJug.setText(j.getNombre());
+				actualizarEstadisticas(j,en);
+				
+			}
+		});
+		btnEmpezar.setBounds(165, 111, 105, 27);
+		frmJuego.getContentPane().add(btnEmpezar);
+	}
+}
