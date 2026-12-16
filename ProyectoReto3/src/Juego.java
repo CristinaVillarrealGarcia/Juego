@@ -82,11 +82,12 @@ public class Juego {
 	}
 
 	void crearEnemigo(Enemigo en, int numEnemigo) {
+		this.setNumEnemigo(getNumEnemigo()+1);
 		int azarAtaque2 = azar.nextInt(51, 101);
 		int azarDefensa2 = azar.nextInt(1, 51);
 		en.setAtaque(azarAtaque2);
 		en.setDefensa(azarDefensa2);
-		en.setNombre("Enemigo " + numEnemigo);
+		en.setNombre("Enemigo " + this.getNumEnemigo());
 		if (numEnemigo == 10) {
 			en.setVitalidad(2000);
 			en.setProbCritico(40);
@@ -105,12 +106,12 @@ public class Juego {
 				hasPerdido();
 			}
 		} else {
-			JOptionPane.showMessageDialog(frmJuego, "ENHORABUENA! Ganaste al enemigo nº " + numEnemigo);
+			JOptionPane.showMessageDialog(frmJuego, "ENHORABUENA! Ganaste al enemigo nº " + this.getNumEnemigo());
 			ganarExp(j);
-			if (numEnemigo==10) {
+			if (this.getNumEnemigo()==10) {
 				hasGanado();
 			}else {
-			crearEnemigo(en, numEnemigo);
+			crearEnemigo(en, this.getNumEnemigo());
 			}
 		}
 	}
@@ -119,7 +120,7 @@ public class Juego {
 		this.setNumEnemigo(1);
 		this.setIntentos(0);
 		initialize();
-		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aqui hasta que ganes",
+		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
 				"Inane warning", JOptionPane.WARNING_MESSAGE);
 	}
 	
