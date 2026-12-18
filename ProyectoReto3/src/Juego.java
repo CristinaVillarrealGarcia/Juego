@@ -105,7 +105,16 @@ public class Juego {
 	void acabarTurno(Enemigo en, Jugador j) {
 		this.setIntentos(getIntentos()+1);
 		if (en.estaVivo()) {
-			en.atacar(j);
+			boolean critico= en.atacar(j);
+			if (critico) {
+				JOptionPane.showMessageDialog(frmJuego, "GOLPE CRÍTICO!!!! " + "El enemigo " + en.getNombre()
+				+ " ha contraatacado al jugador " + j.getNombre() + " y le ha hecho el doble de daño");
+			}
+			if (j.getPociones() <= 0) {
+				btnCurarse.setEnabled(false);
+			} else {
+				btnCurarse.setEnabled(true);
+			}
 			if (!j.estaVivo()) {
 				hasPerdido();
 			}
@@ -117,6 +126,8 @@ public class Juego {
 			}else {
 			crearEnemigo(en, this.getNumEnemigo());
 			}
+			
+			
 		}
 	}
 
@@ -193,15 +204,8 @@ public class Juego {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				j.curarse();
-				if (j.getPociones() == 0) {
-					btnCurarse.setEnabled(false);
-				}
 				acabarTurno(en, j);
 				actualizarEstadisticas(j, en);
-
-				int daño = en.atacar(j);
-				JOptionPane.showMessageDialog(frmJuego, "GOLPE CRÍTICO!!!! " + "El jugador " + en.getNombre()
-						+ " ha contraatacado al jugador " + j.getNombre() + " y le ha hecho " + daño + " de daño");
 			}
 		});
 		btnCurarse.setBounds(289, 221, 105, 27);

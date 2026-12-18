@@ -107,7 +107,7 @@ public class Jugador {
 	
 	void defenderse(Enemigo e) {
 		int daño= (e.getAtaque()-this.getDefensa())/2;
-		this.setVitalidad(this.getVitalidad()-daño);
+		this.setVitalidad(this.getVitalidad()+daño);
 		this.setPociones(this.getPociones()+1);
 	}
 	
