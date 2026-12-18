@@ -110,11 +110,6 @@ public class Juego {
 				JOptionPane.showMessageDialog(frmJuego, "GOLPE CRÍTICO!!!! " + "El enemigo " + en.getNombre()
 				+ " ha contraatacado al jugador " + j.getNombre() + " y le ha hecho el doble de daño");
 			}
-			if (j.getPociones() <= 0) {
-				btnCurarse.setEnabled(false);
-			} else {
-				btnCurarse.setEnabled(true);
-			}
 			if (!j.estaVivo()) {
 				hasPerdido();
 			}
@@ -136,7 +131,7 @@ public class Juego {
 		this.setIntentos(0);
 		reiniciar();
 		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
-				"AVISO", JOptionPane.WARNING_MESSAGE);
+				"Que pena", JOptionPane.WARNING_MESSAGE);
 	}
 	
 	void hasGanado() {
@@ -189,7 +184,7 @@ public class Juego {
 					System.exit(0);
 				}else {
 				JOptionPane.showMessageDialog(frmJuego, "No podrás salir de aqui hasta que ganes",
-						"AVISO", JOptionPane.WARNING_MESSAGE);
+						"A dónde vas?", JOptionPane.WARNING_MESSAGE);
 				}
 			}
 		});
@@ -203,8 +198,16 @@ public class Juego {
 		btnCurarse.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
-				j.curarse();
-				acabarTurno(en, j);
+				if (j.getPociones() <= 0) {
+					btnCurarse.setEnabled(false);
+					JOptionPane.showMessageDialog(frmJuego,
+							"ERROR: No te quedan pociones",
+							"No hagas trampas", JOptionPane.ERROR_MESSAGE);
+				} else {
+					btnCurarse.setEnabled(true);
+					j.curarse();
+					acabarTurno(en, j);
+				}
 				actualizarEstadisticas(j, en);
 			}
 		});
@@ -292,7 +295,7 @@ public class Juego {
 					} else {
 						JOptionPane.showMessageDialog(frmJuego,
 								"ERROR: El nombre debe empezar por mayúscula y tener como máximo 7 caracteres",
-								"Inane error", JOptionPane.ERROR_MESSAGE);
+								"Escribe bien", JOptionPane.ERROR_MESSAGE);
 					}
 				} while (nombre == null || !nombre.matches("[A-Z].{0,6}"));
 				lblJug.setText(j.getNombre());
