@@ -16,6 +16,7 @@ public class Juego {
 	private JFrame frmJuego;
 	JTextArea txtrEstadisticas;
 	JButton btnCurarse;
+	final int MAX_DERROTAS=3;
 	int numEnemigo = 1, intentos = 0, derrotas=0;
 	boolean juegoTerminado=false;
 	Random azar = new Random();
@@ -129,8 +130,11 @@ public class Juego {
 			}else {
 			crearEnemigo(en, this.getNumEnemigo());
 			}
-			
-			
+			if (j.getPociones() > 0) {
+				btnCurarse.setEnabled(true);
+			} else {
+				btnCurarse.setEnabled(true);
+			}
 		}
 	}
 
@@ -141,7 +145,7 @@ public class Juego {
 		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
 				"Que pena", JOptionPane.WARNING_MESSAGE);
 		this.setDerrotas(this.getDerrotas()+1);
-		if (this.getDerrotas()>=3) {
+		if (this.getDerrotas()>MAX_DERROTAS) {
 			JOptionPane.showMessageDialog(frmJuego, "Venga va... te dejo salir que ya te has humillado bastante",
 					"Este juego se te da de pena", JOptionPane.WARNING_MESSAGE);
 			System.exit(0);
@@ -197,7 +201,7 @@ public class Juego {
 				if (juegoTerminado) {
 					System.exit(0);
 				}else {
-				JOptionPane.showMessageDialog(frmJuego, "No podrás salir de aqui hasta que ganes",
+				JOptionPane.showMessageDialog(frmJuego, "No podrás salir de aquí hasta que ganes (a no ser que pierdas más de 3 veces, tampoco vas a jugar para siempre)",
 						"A dónde vas?", JOptionPane.WARNING_MESSAGE);
 				}
 			}
