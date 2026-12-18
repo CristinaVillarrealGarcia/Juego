@@ -12,13 +12,15 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JTextArea;
 
+//He puesto que no se pueda cerrar la ventana hasta ganar o perder varias veces, y he cambiado la probabilidad del golpe crítico para que el juego se pueda ganar.
 public class Juego {
 	private JFrame frmJuego;
 	JTextArea txtrEstadisticas;
 	JButton btnCurarse;
-	final int MAX_DERROTAS=3;
-	int numEnemigo = 1, intentos = 0, derrotas=0;
-	boolean juegoTerminado=false;
+	JLabel lblEnemigo;
+	final int MAX_DERROTAS = 3;
+	int numEnemigo = 1, intentos = 0, derrotas = 0;
+	boolean juegoTerminado = false;
 	Random azar = new Random();
 	int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
 	int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
@@ -48,13 +50,14 @@ public class Juego {
 	public void setDerrotas(int derrotas) {
 		this.derrotas = derrotas;
 	}
-	
+
 	void actualizarEstadisticas(Jugador j, Enemigo en) {
 		txtrEstadisticas.setText(
 				"Nivel: " + j.getNivel() + "\n" + "EXP: " + j.getExp() + "\n" + "Vida Jugador: " + j.getVitalidad()
 						+ "\n" + "Vida Enemigo: " + en.getVitalidad() + "\n" + "Ataque Jugador: " + j.getAtaque() + "\n"
 						+ "Defensa Jugador: " + j.getDefensa() + "\n" + "Ataque Enemigo: " + en.getAtaque() + "\n"
 						+ "Defensa Enemigo: " + en.getDefensa() + "\n" + "Pociones: " + j.getPociones());
+		lblEnemigo.setText("Enemigo "+this.getNumEnemigo());
 	}
 
 	void ganarExp(Jugador j) {
@@ -93,7 +96,7 @@ public class Juego {
 	}
 
 	void crearEnemigo(Enemigo en, int numEnemigo) {
-		this.setNumEnemigo(getNumEnemigo()+1);
+		this.setNumEnemigo(getNumEnemigo() + 1);
 		int azarAtaque2 = azar.nextInt(51, 101);
 		int azarDefensa2 = azar.nextInt(1, 51);
 		en.setAtaque(azarAtaque2);
@@ -108,16 +111,14 @@ public class Juego {
 		}
 		this.setIntentos(0);
 	}
-	
-	
 
 	void acabarTurno(Enemigo en, Jugador j) {
-		this.setIntentos(getIntentos()+1);
+		this.setIntentos(getIntentos() + 1);
 		if (en.estaVivo()) {
-			boolean critico= en.atacar(j);
+			boolean critico = en.atacar(j);
 			if (critico) {
 				JOptionPane.showMessageDialog(frmJuego, "GOLPE CRÍTICO!!!! " + "El enemigo " + en.getNombre()
-				+ " ha contraatacado al jugador " + j.getNombre() + " y le ha hecho el doble de daño");
+						+ " ha contraatacado al jugador " + j.getNombre() + " y le ha hecho el doble de daño");
 			}
 			if (!j.estaVivo()) {
 				hasPerdido();
@@ -125,16 +126,16 @@ public class Juego {
 		} else {
 			JOptionPane.showMessageDialog(frmJuego, "ENHORABUENA! Ganaste al enemigo nº " + this.getNumEnemigo());
 			ganarExp(j);
-			if (this.getNumEnemigo()==10) {
+			if (this.getNumEnemigo() == 10) {
 				hasGanado();
-			}else {
-			crearEnemigo(en, this.getNumEnemigo());
-			}
-			if (j.getPociones() > 0) {
-				btnCurarse.setEnabled(true);
 			} else {
-				btnCurarse.setEnabled(true);
+				crearEnemigo(en, this.getNumEnemigo());
 			}
+		}
+		if (j.getPociones() > 0) {
+			btnCurarse.setEnabled(true);
+		} else {
+			btnCurarse.setEnabled(false);
 		}
 	}
 
@@ -142,20 +143,29 @@ public class Juego {
 		this.setNumEnemigo(1);
 		this.setIntentos(0);
 		reiniciar();
-		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
-				"Que pena", JOptionPane.WARNING_MESSAGE);
-		this.setDerrotas(this.getDerrotas()+1);
-		if (this.getDerrotas()>MAX_DERROTAS) {
-			JOptionPane.showMessageDialog(frmJuego, "Venga va... te dejo salir que ya te has humillado bastante",
-					"Este juego se te da de pena", JOptionPane.WARNING_MESSAGE);
-			System.exit(0);
+
+		this.setDerrotas(this.getDerrotas() + 1);
+		if (this.getDerrotas() >= MAX_DERROTAS) {
+			if (this.getDerrotas() == MAX_DERROTAS) {
+				JOptionPane.showMessageDialog(frmJuego, "Venga va... te dejo salir que ya te has humillado bastante",
+						"Este juego se te da terrible", JOptionPane.WARNING_MESSAGE);
+			} else {
+				JOptionPane.showMessageDialog(frmJuego, "Como se puede perder tantas veces... Es digno de admiración",
+						"Te han nominado al Óscar del fracaso", JOptionPane.WARNING_MESSAGE);
+			}
+			this.juegoTerminado = true;
+		} else {
+			JOptionPane.showMessageDialog(frmJuego,
+					"Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes", "Que pena",
+					JOptionPane.WARNING_MESSAGE);
 		}
 	}
-	
+
 	void hasGanado() {
 		reiniciar();
-		this.juegoTerminado=true;
-		JOptionPane.showMessageDialog(frmJuego, "¡FELICIDADES!, has ganado, derrotaste a todos los enemigos, ya puedes salir del juego");
+		this.juegoTerminado = true;
+		JOptionPane.showMessageDialog(frmJuego,
+				"¡FELICIDADES!, has ganado, derrotaste a todos los enemigos, ya puedes salir del juego");
 	}
 
 	void reiniciar() {
@@ -167,6 +177,7 @@ public class Juego {
 		this.setNumEnemigo(1);
 		actualizarEstadisticas(j, en);
 	}
+
 	/**
 	 * Launch the application.
 	 */
@@ -200,9 +211,10 @@ public class Juego {
 			public void windowClosing(WindowEvent e) {
 				if (juegoTerminado) {
 					System.exit(0);
-				}else {
-				JOptionPane.showMessageDialog(frmJuego, "No podrás salir de aquí hasta que ganes (a no ser que pierdas más de 3 veces, tampoco vas a jugar para siempre)",
-						"A dónde vas?", JOptionPane.WARNING_MESSAGE);
+				} else {
+					JOptionPane.showMessageDialog(frmJuego,
+							"No podrás salir de aquí hasta que ganes (a no ser que pierdas más de 3 veces, tampoco vas a jugar para siempre)",
+							"A dónde vas?", JOptionPane.WARNING_MESSAGE);
 				}
 			}
 		});
@@ -212,15 +224,18 @@ public class Juego {
 		frmJuego.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		frmJuego.getContentPane().setLayout(null);
 
+		JLabel lblEnemigo = new JLabel();
+		lblEnemigo.setBounds(374, 11, 60, 17);
+		frmJuego.getContentPane().add(lblEnemigo);
+		
 		btnCurarse = new JButton("Curarse");
 		btnCurarse.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				if (j.getPociones() <= 0) {
 					btnCurarse.setEnabled(false);
-					JOptionPane.showMessageDialog(frmJuego,
-							"ERROR: No te quedan pociones",
-							"No hagas trampas", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(frmJuego, "ERROR: No te quedan pociones", "No hagas trampas",
+							JOptionPane.ERROR_MESSAGE);
 				} else {
 					btnCurarse.setEnabled(true);
 					j.curarse();
@@ -285,7 +300,8 @@ public class Juego {
 		lblJugador.setVisible(false);
 		lblJug.setVisible(false);
 		lblEstadisticas.setVisible(false);
-
+		lblEnemigo.setVisible(false);
+		
 		btnEmpezar.setVisible(true);
 		lblDesearSuerte.setVisible(true);
 
@@ -300,7 +316,8 @@ public class Juego {
 				lblJugador.setVisible(true);
 				lblJug.setVisible(true);
 				lblEstadisticas.setVisible(true);
-
+				lblEnemigo.setVisible(true);
+				
 				btnEmpezar.setVisible(false);
 				lblDesearSuerte.setVisible(false);
 
