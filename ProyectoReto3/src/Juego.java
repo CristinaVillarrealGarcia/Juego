@@ -16,13 +16,13 @@ public class Juego {
 	private JFrame frmJuego;
 	JTextArea txtrEstadisticas;
 	JButton btnCurarse;
-	int numEnemigo = 1, intentos = 0;
+	int numEnemigo = 1, intentos = 0, derrotas=0;
 	boolean juegoTerminado=false;
 	Random azar = new Random();
 	int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
 	int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
 	Jugador j = new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
-	Enemigo en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
+	Enemigo en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 10);
 
 	public int getNumEnemigo() {
 		return numEnemigo;
@@ -40,6 +40,14 @@ public class Juego {
 		this.intentos = intentos;
 	}
 
+	public int getDerrotas() {
+		return derrotas;
+	}
+
+	public void setDerrotas(int derrotas) {
+		this.derrotas = derrotas;
+	}
+	
 	void actualizarEstadisticas(Jugador j, Enemigo en) {
 		txtrEstadisticas.setText(
 				"Nivel: " + j.getNivel() + "\n" + "EXP: " + j.getExp() + "\n" + "Vida Jugador: " + j.getVitalidad()
@@ -92,10 +100,10 @@ public class Juego {
 		en.setNombre("Enemigo " + this.getNumEnemigo());
 		if (numEnemigo == 10) {
 			en.setVitalidad(2000);
-			en.setProbCritico(40);
+			en.setProbCritico(20);
 		} else {
 			en.setVitalidad(500);
-			en.setProbCritico(25);
+			en.setProbCritico(10);
 		}
 		this.setIntentos(0);
 	}
@@ -132,6 +140,12 @@ public class Juego {
 		reiniciar();
 		JOptionPane.showMessageDialog(frmJuego, "Perdiste... Vuelve a empezar, no podrás salir de aquí hasta que ganes",
 				"Que pena", JOptionPane.WARNING_MESSAGE);
+		this.setDerrotas(this.getDerrotas()+1);
+		if (this.getDerrotas()>=3) {
+			JOptionPane.showMessageDialog(frmJuego, "Venga va... te dejo salir que ya te has humillado bastante",
+					"Este juego se te da de pena", JOptionPane.WARNING_MESSAGE);
+			System.exit(0);
+		}
 	}
 	
 	void hasGanado() {
@@ -144,7 +158,7 @@ public class Juego {
 		int azarAtaque2 = azar.nextInt(51, 101), azarDefensa2 = azar.nextInt(1, 51);
 		int azarAtaque1 = azar.nextInt(51, 101), azarDefensa1 = azar.nextInt(1, 51);
 		j = new Jugador("", 500, azarAtaque1, azarDefensa1, 500, 3, 0, 0, 100);
-		en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 25);
+		en = new Enemigo("", 500, azarAtaque2, azarDefensa2, 10);
 		this.setIntentos(0);
 		this.setNumEnemigo(1);
 		actualizarEstadisticas(j, en);
